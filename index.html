@@ -9,12 +9,15 @@
 <meta property="og:description" content="Videographer, content creator and host of Sebaeyat, from Suez.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="/media/behind-wide.webp" media="(min-aspect-ratio: 621/1000)" fetchpriority="high">
+<link rel="preload" as="image" href="/media/behind-tall.webp" media="(max-aspect-ratio: 62/100)" fetchpriority="high">
 <link rel="preload" as="image" href="/media/fares.webp" fetchpriority="high">
 <script>
   // first visit: keep the page dark until the opening starts
-  try { if (localStorage.getItem('seen') !== '1' && localStorage.getItem('motion') !== 'off' && !location.hash) document.documentElement.classList.add('opening'); } catch (e) {}
+  try { if (localStorage.getItem('seen') !== '1' && localStorage.getItem('motion') !== 'off' && !location.hash && location.pathname === '/') document.documentElement.classList.add('opening'); } catch (e) {}
   setTimeout(function () { document.documentElement.classList.remove('opening'); }, 7000);
 </script>
 <script type="module" src="/src/main.js"></script>
@@ -33,6 +36,7 @@
   <a class="mark" href="#meet">Fares Elsbaey</a>
   <nav aria-label="Main"><a href="#work">Work</a><a href="#show" lang="ar">سباعيات</a><a href="#scenes">Behind the scenes</a><a href="#path">Path</a><a href="#contact">Contact</a></nav>
   <button type="button" class="motion" id="motion" aria-pressed="true"><i aria-hidden="true"></i><span>Motion on</span></button>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
 </header>
 
 <main>
@@ -40,25 +44,34 @@
     <div class="set" id="set">
       <h1 id="name">Fares Elsbaey</h1>
       <div class="layers" id="layers" aria-hidden="true">
+        <picture><source media="(max-aspect-ratio: 62/100)" srcset="/media/behind-tall.webp"><img class="art back" src="/media/behind-wide.webp" width="2560" height="1280" alt="" fetchpriority="high"></picture>
         <svg class="word fares" id="wFares"></svg>
         <img class="man" id="man" src="/media/fares.webp" width="864" height="1152" alt="" fetchpriority="high">
         <svg class="word elsbaey" id="wElsbaey"></svg>
-        <div class="other" id="other"><img id="photo" src="/media/mic.webp" width="1284" height="718" alt=""></div>
+        <div class="other" id="other"><picture><source media="(max-aspect-ratio: 62/100)" srcset="/media/front-tall.webp"><img class="art front" src="/media/front-wide.webp" width="2560" height="1280" alt=""></picture></div>
       </div>
       <canvas id="glass" aria-hidden="true"></canvas>
       <div class="says">
         <p class="behind"><b>Behind the camera,</b> I tell stories.</p>
+        <button type="button" class="flipper" id="flipper" aria-pressed="false">See the other side</button>
         <p class="front"><b>In front of it,</b> I become part of them.</p>
       </div>
-      <button type="button" class="flipper" id="flipper" aria-pressed="false">See the other side</button>
     </div>
   </section>
 
   <section class="line" id="line" aria-label="About Fares">
-    <p class="big" id="bigline">I started by trying things: events, reels, other people's pages. Then the camera turned round.</p>
-    <div class="facts">
-      <p>I'm 23, from Suez, with a business degree and a habit of turning small ideas into scenes. I shoot and edit for brands, and I direct the people in front of me.</p>
-      <p>Then I hand someone else the camera and host my own street comedy show. Next: bigger programs, bigger campaigns, and a studio with its own name on the door.</p>
+    <div class="about-top">
+      <p class="big" id="bigline">I started by trying things: events, reels, other people's pages. Then the camera turned round.</p>
+      <img class="reclined" id="reclined" src="/media/me/reclined.webp" width="1000" height="1033" alt="" loading="lazy">
+    </div>
+    <div class="about">
+      <figure class="shot tall" data-drift="-0.09"><img src="/media/me/sea.webp" width="1000" height="934" alt="Fares looking down over the coast, the sea behind him" loading="lazy"></figure>
+      <div class="facts">
+        <p>I'm 23, from Suez. I shoot and edit for brands, and I direct the people in front of me. Then I hand someone else the camera and host my own street comedy show.</p>
+        <p>I came to it with a <b>B.A. in Business Administration from El Shorouk Academy, class of 2025</b>. It taught me budgets, reports and how to run a team, which is the half of a shoot nobody films.</p>
+        <p>Next: bigger programs, bigger campaigns, and a studio with its own name on the door.</p>
+      </div>
+      <figure class="shot wide" data-drift="0.07"><img src="/media/me/desert.webp" width="1000" height="1067" alt="Fares with a backpack, turning to the camera under a carved stone roof" loading="lazy"></figure>
     </div>
   </section>
 
@@ -73,7 +86,7 @@
         <div class="bits" id="bits" aria-hidden="true"></div>
         <div class="gate" id="gate"></div>
         <div class="rush-info">
-          <p class="rush-title"><b id="rushTitle"></b><span id="rushClient"></span></p>
+          <p class="rush-title" aria-live="polite"><b id="rushTitle"></b><span id="rushClient"></span></p>
           <button type="button" class="btn" id="rushOpen">Watch with sound</button>
         </div>
         <ol class="rush-dots" id="rushDots"></ol>
@@ -85,7 +98,7 @@
         <div class="filters" id="filters" role="group" aria-label="Filter by client"></div>
       </div>
       <ul class="wall" id="wall"></ul>
-      <p class="note" id="wallNote" role="status"></p>
+      <p class="wall-note" id="wallNote" role="status"></p>
     </div>
   </section>
 
@@ -96,26 +109,34 @@
       <p class="turn-word b" id="turnB" aria-hidden="true"><span>In</span><span>front</span></p>
       <div class="device" id="device">
         <div class="face back"><video id="turnVideo" muted loop playsinline preload="none"></video><span class="osd">Rear camera</span></div>
-        <div class="face front"><canvas id="turnSeq" width="540" height="960" role="img" aria-label="Fares clips a microphone to his shirt and walks out in front of the camera"></canvas><span class="osd">Front camera</span></div>
+        <div class="face front"><canvas id="turnSeq" width="540" height="960" role="img" aria-label="Fares clips a microphone round his neck and walks out in front of the camera"></canvas><span class="osd">Front camera</span><div class="mic-lock" id="micLock" aria-hidden="true"><i></i><i></i><i></i><i></i><span>Mic on</span><b></b><b></b><b></b><b></b><b></b></div></div>
+        <div class="side l" aria-hidden="true"></div><div class="side r" aria-hidden="true"></div>
       </div>
-      <p class="turn-line" id="turnLine">Mic on. My turn.</p>
+      <p class="turn-line" id="turnLine">My turn.</p>
     </div>
   </section>
 
   <section class="show" id="show" aria-labelledby="show-h">
-    <div class="show-title"><h2 id="show-h" lang="ar" dir="rtl"><span>سباعيات</span></h2><p>Sebaeyat</p></div>
+    <div class="show-stage" id="showStage">
+      <div class="show-title"><h2 id="show-h" lang="ar" dir="rtl"><span>سباعيات</span></h2><p>Sebaeyat</p></div>
+      <div class="crowd" id="crowd"></div>
+      <svg class="mic" id="mic" aria-hidden="true"></svg>
+    </div>
     <div class="show-tape" aria-hidden="true"><div lang="ar" dir="rtl"></div></div>
     <div class="show-intro">
-      <figure class="show-photo" id="showPhoto"><img src="/media/mic.webp" width="1284" height="718" alt="Fares on the Sebaeyat set at night, talking into a small microphone" loading="lazy"></figure>
+      <figure class="show-photo" id="showPhoto"><img src="/media/show/key.webp" width="1344" height="756" alt="Fares on the Sebaeyat set at night, holding a small microphone, with the show's name in gold behind him" loading="lazy"></figure>
       <div>
         <p class="show-lead">A comedy interview show, filmed on the streets of Suez with friends and local creators.</p>
         <p>No studio. Just the street, a mic and whoever sits down. I develop it, film it, produce it, and sit in the chair. It is the project I'm proudest of.</p>
         <a class="btn dark" id="showLink" target="_blank" rel="noopener">Watch Sebaeyat on Instagram</a>
       </div>
     </div>
+    <div class="latest" id="latest"></div>
+    <div class="archive" id="archive">
+      <h3 id="archiveHead">Earlier episodes</h3>
+      <ol class="episodes" id="episodes" dir="rtl"></ol>
+    </div>
     <div class="show-extra" id="showExtra" hidden><h3>From the show</h3><ul class="wall" id="showWall"></ul></div>
-    <ol class="episodes" id="episodes"></ol>
-    <div class="peek" id="peek" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
   </section>
 
   <section class="scenes" id="scenes" aria-labelledby="scenes-h">
@@ -123,6 +144,7 @@
       <h2 id="scenes-h">Behind the&nbsp;scenes</h2>
       <p>What the camera saw while we were setting up the camera. Drag a strip, tap a frame.</p>
     </header>
+    <div class="filters kinds" id="kinds" role="group" aria-label="Filter behind the scenes" hidden></div>
     <div class="strips" id="strips"></div>
   </section>
 
@@ -139,14 +161,19 @@
     <div class="cv-text">
       <h2 id="cv-h">The CV</h2>
       <p>The serious version, on one page.</p>
-      <div class="row"><a class="btn" href="/media/Fares_Elsbaey_CV.pdf" target="_blank" rel="noopener">View CV</a><a class="btn solid" href="/media/Fares_Elsbaey_CV.pdf" download>Download CV</a></div>
+      <div class="row"><a class="btn" href="/media/Fares_Elsbaey_CV.pdf" target="_blank" rel="noopener">View CV</a><a class="btn solid" href="/media/Fares_Elsbaey_CV.pdf" download="Fares_Elsbaey_CV.pdf">Download CV</a></div>
     </div>
     <a class="cv-page" id="cvPage" href="/media/Fares_Elsbaey_CV.pdf" target="_blank" rel="noopener" aria-label="View the CV"><img src="/media/cv.webp" width="1000" height="1414" alt="The CV of Fares Elsbaey" loading="lazy"></a>
   </section>
 
   <section class="contact" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h" aria-label="Let's make something."><span class="l" aria-hidden="true">Let's make</span><span class="l" aria-hidden="true">something.</span></h2>
-    <ul class="links" id="links"></ul>
+    <div class="outro" id="outro">
+      <div class="outro-world" id="outroWorld">
+        <h2 id="contact-h" aria-label="Let's make something."><span class="l" aria-hidden="true">Let's make</span><span class="l" aria-hidden="true">something.</span></h2>
+      </div>
+      <canvas class="iris" id="iris" aria-hidden="true"></canvas>
+      <ul class="links" id="links"></ul>
+    </div>
   </section>
 </main>
 
@@ -155,16 +182,35 @@
   <div class="by" id="by"></div>
 </footer>
 
-<div class="scale" id="scale" aria-hidden="true"><div class="ticks" id="ticks"></div><i></i></div>
+<nav class="scale" id="scale" aria-label="Scenes"><div class="ticks" id="ticks"></div><i aria-hidden="true"></i></nav>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu"><a href="#work">Work</a><a href="#show" lang="ar">سباعيات</a><a href="#scenes">Behind the scenes</a><a href="#skills">Skills</a><a href="#path">Path</a><a href="#cv">CV</a><a href="#contact">Contact</a></nav>
+</div>
+
+<div class="cutter" id="cutter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <dialog class="player" id="player" aria-labelledby="pTitle">
-  <div class="p-frame" id="pFrame"><video id="pVideo" playsinline controls controlslist="nodownload"></video><iframe id="pDrive" title="Video on Google Drive" hidden></iframe><p id="pStatus" role="status"></p></div>
+  <p class="p-ghost" id="pGhost" aria-hidden="true"></p>
+  <div class="p-frame" id="pFrame">
+    <img class="p-poster" id="pPoster" alt="">
+    <video id="pVideo" playsinline webkit-playsinline preload="metadata"></video>
+    <iframe id="pDrive" title="Video on Google Drive" hidden></iframe>
+    <button type="button" class="p-big" id="pBig" aria-label="Play"></button>
+    <p id="pStatus" role="status"></p>
+    <div class="p-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
   <div class="p-side">
     <p class="p-client" id="pClient"></p>
     <h2 id="pTitle"></h2>
-    <p class="p-count" id="pCount"></p>
-    <div class="row"><button type="button" class="btn" id="pPrev">Previous</button><button type="button" class="btn" id="pNext">Next</button></div>
-    <div class="row small"><button type="button" class="link" id="pCopy">Copy link</button><a class="link" id="pOriginal" target="_blank" rel="noopener">Original on Drive</a></div>
+    <div class="p-bar" id="pBar">
+      <button type="button" class="p-btn" id="pPlay">Pause</button>
+      <div class="p-scrub"><input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Position"><span class="p-time" id="pTime">0:00</span></div>
+      <button type="button" class="p-btn" id="pMute">Mute</button>
+      <button type="button" class="p-btn" id="pFull">Full screen</button>
+    </div>
+    <div class="p-reel" id="pReel" role="group" aria-label="More videos"></div>
+    <div class="row small"><button type="button" class="link" id="pShare">Share this video</button><a class="link" id="pOriginal" target="_blank" rel="noopener">Original on Drive</a></div>
   </div>
   <button type="button" class="p-close" id="pClose">Close</button>
 </dialog>

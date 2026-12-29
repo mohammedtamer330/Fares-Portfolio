@@ -1,8 +1,10 @@
 // Reads the three public folders of the site from Google Drive: commercial work, behind the scenes, and the show.
 // Personal Information and CV live next to them in the same Drive and are never listed here.
 // With GOOGLE_API_KEY set it uses the official Drive API, without it it reads the folder's public embed page.
+import { EPISODE_FILE, kindOf, readEpisodes } from './_episodes.js';
+
 const ROOT = process.env.DRIVE_FOLDER_ID || '1STxXLMYPxiT5Y90NrHgPesjidr4HaOLY';
-const VIDEO = /\.(mp4|mov|m4v|webm)$/i, IMAGE = /\.(jpe?g|png|webp|heic)$/i;
+const VIDEO = /\.(mp4|mov|m4v|webm)$/i, IMAGE = /\.(jpe?g|png|webp|heic)$/i, RAW = /\.dng$/i;
 const PORTFOLIO = /portfolio/i, WORK = /compan|work|commercial/i, SCENES = /behind|bts|كواليس/i, SHOW = /سباعيات|seba/i;
 
 const decode = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -13,7 +15,7 @@ async function viaApi(folder, key) {
   if (!r.ok) throw new Error(`Drive API ${r.status}`);
   return (await r.json()).files.map((f) => ({
     id: f.id, name: f.name, isFolder: f.mimeType === 'application/vnd.google-apps.folder',
-    type: f.mimeType.startsWith('video/') ? 'video' : f.mimeType.startsWith('image/') ? 'image' : '',
+    type: f.mimeType.startsWith('video/') ? 'video' : f.mimeType.startsWith('image/') && !RAW.test(f.name) ? 'image' : '', mime: f.mimeType,
   }));
 }
 
@@ -23,7 +25,7 @@ export function parseEmbed(html) {
     const name = decode(chunk.match(/class="flip-entry-title">([^<]*)</)?.[1] ?? '');
     const isFolder = (chunk.match(/<a href="([^"]+)"/)?.[1] ?? '').includes('/folders/');
     const type = isFolder ? '' : VIDEO.test(name) || /\/type\/video\//.test(chunk) ? 'video' : IMAGE.test(name) ? 'image' : '';
-    return { id, name, isFolder, type };
+    return { id, name, isFolder, type, mime: chunk.match(/\/type\/([\w-]+\/[\w.+-]+)/)?.[1] ?? '' };
   });
 }
 
@@ -43,14 +45,15 @@ export function sortFolders(folders) {
   return { work: named(WORK), scenes: scenes ?? show, show: scenes ? show : undefined };
 }
 
-let cache = { at: 0, data: null };
+let cache = { at: 0, data: null }, covers = new Set();
 export async function listMedia() {
   if (cache.data && Date.now() - cache.at < 60 * 1000) return cache.data;
   const key = process.env.GOOGLE_API_KEY;
   const read = (folder) => (key ? viaApi(folder, key) : viaEmbed(folder));
   const top = await read(ROOT);
   const portfolio = top.find((f) => f.isFolder && PORTFOLIO.test(f.name));
-  const parts = sortFolders((portfolio ? await read(portfolio.id) : top).filter((f) => f.isFolder));
+  const shelf = portfolio ? await read(portfolio.id) : top;
+  const parts = sortFolders(shelf.filter((f) => f.isFolder));
   // one level of subfolders is read too: a subfolder inside Companies & Work is taken as the client's name
   const collect = async (dir) => {
     if (!dir) return [];
@@ -60,13 +63,21 @@ export async function listMedia() {
       (await read(d.id)).filter((f) => f.type).map(({ id, name, type }) => ({ id, name, type, folder: d.name }))));
     return [...own, ...subs.flat()];
   };
-  const [work, scenes, show] = await Promise.all([collect(parts.work), collect(parts.scenes), collect(parts.show)]);
-  cache = { at: Date.now(), data: { work: work.filter((f) => f.type === 'video'), scenes, show } };
+  const own = shelf.find((f) => f.isFolder && SHOW.test(f.name));
+  const [work, scenes, show, stage] = await Promise.all([collect(parts.work), collect(parts.scenes), collect(parts.show), own ? read(own.id) : []]);
+  // the list of episodes lives in the show's folder, or one level up. If it cannot be read, the site keeps the list it was built with.
+  const pictures = stage.filter((f) => f.type === 'image' || RAW.test(f.name));
+  const list = [...stage, ...shelf].find((f) => !f.isFolder && EPISODE_FILE.test(f.name) && kindOf(f));
+  let episodes = null;
+  if (list) try { episodes = await readEpisodes(list, pictures); } catch { episodes = null; }
+  if (!episodes?.length) episodes = null;
+  covers = new Set([...pictures.map((f) => f.id), ...(episodes ?? []).map((e) => e.cover)].filter(Boolean));
+  cache = { at: Date.now(), data: { work: work.filter((f) => f.type === 'video'), scenes, show, episodes } };
   return cache.data;
 }
 
 export async function isPublic(id) {
   if (!/^[\w-]{10,80}$/.test(id)) return null;
   const { work, scenes, show } = await listMedia();
-  return [...work, ...scenes, ...show].find((f) => f.id === id) ?? null;
+  return [...work, ...scenes, ...show].find((f) => f.id === id) ?? (covers.has(id) ? { id, type: 'image' } : null);
 }
