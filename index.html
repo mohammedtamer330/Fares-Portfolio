@@ -16,9 +16,9 @@
 <link rel="preload" as="image" href="/media/behind-tall.webp" media="(max-aspect-ratio: 62/100)" fetchpriority="high">
 <link rel="preload" as="image" href="/media/fares.webp" fetchpriority="high">
 <script>
-  // first visit: keep the page dark until the opening starts
-  try { if (localStorage.getItem('seen') !== '1' && localStorage.getItem('motion') !== 'off' && !location.hash && location.pathname === '/') document.documentElement.classList.add('opening'); } catch (e) {}
-  setTimeout(function () { document.documentElement.classList.remove('opening'); }, 7000);
+  // keep the page dark until the opening starts
+  try { if (localStorage.getItem('motion') !== 'off' && !location.hash && location.pathname === '/') { document.documentElement.classList.add('opening'); history.scrollRestoration = 'manual'; } } catch (e) {}
+  setTimeout(function () { document.documentElement.classList.remove('opening'); }, 15000);
 </script>
 <script type="module" src="/src/main.js"></script>
 </head>

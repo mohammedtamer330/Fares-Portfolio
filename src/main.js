@@ -106,16 +106,17 @@ function reveal() {
 }
 const wanted = () => location.pathname.match(/^\/w\/([\w-]+)\/?$/)?.[1] ?? location.hash.match(/^#v=([\w-]+)$/)?.[1];
 const deep = !!wanted();
-const skipIntro = deep || location.hash.length > 1 || !state.motion || store.get('seen') === '1' || scrollY > 50;
-if ('scrollRestoration' in history && !skipIntro) history.scrollRestoration = 'manual';
+const skipIntro = deep || location.hash.length > 1 || !state.motion; // it plays every time the front page is opened
+// after a refresh further down, the browser would put the page back there, behind the opening
+const top = () => { scrollTo(0, 0); lenis.scrollTo(0, { immediate: true, force: true }); };
+if (!skipIntro) { ScrollTrigger.clearScrollMemory('manual'); top(); if (document.readyState !== 'complete') addEventListener('load', top, { once: true }); }
 const lensReady = lens.start().catch(() => { set.classList.add('plain'); });
 if (skipIntro) { root.classList.remove('opening'); $('#intro').remove(); lensReady.then(reveal); } else {
   lenis.stop();
-  store.set('seen', '1');
   playIntro({
     root: $('#intro'), canvas: $('#introCanvas'), word: $('#introWord'), code: $('#introCode'), skip: $('#introSkip'),
     target: () => { const b = $('#wFares').getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; },
-    onReveal: () => { enter.back = 0; reveal(); },
+    onReveal: () => { top(); enter.back = 0; reveal(); },
   }).then(() => lenis.start());
 }
 
