@@ -206,9 +206,9 @@ export function createLens({ set, canvas, layers, state }) {
     const tall = W < H * 0.9, size = tall ? Math.min(W * 0.3, H * 0.19) : Math.min(W, H) * 0.205;
     if (state.touching || state.pointer) { lens.tx = state.px; lens.ty = state.py - (state.touching ? size * 0.35 : 0); }
     else if (state.motion && t - state.last > 2.5) {
-      // left alone it walks the line: from face to face on a wide screen, down through the group on a tall one
+      // left alone it walks the line: from face to face on a wide screen, around the man himself on a tall one, clear of his name
       const a = t - (state.t0 ?? t);
-      if (tall) { lens.tx = W * 0.5 + Math.sin(a * 0.5) * W * 0.2; lens.ty = home.y - H * 0.13 + Math.cos(a * 0.36) * H * 0.13; }
+      if (tall) { lens.tx = W * 0.55 + Math.sin(a * 0.5) * W * 0.17; lens.ty = H * 0.47 + Math.cos(a * 0.36) * H * 0.07; }
       else { lens.tx = home.x + Math.sin(a * 0.3) * Math.min(W * 0.33, H * 0.62); lens.ty = home.y + Math.sin(a * 0.6) * size * 0.22; }
     }
     if (tall) { // on a phone the whole barrel stays in the picture

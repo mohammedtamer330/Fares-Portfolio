@@ -3,8 +3,8 @@ export const contact = {
   email: 'elsbaeyfares2@gmail.com',
   phone: '+201030788564',
   whatsapp: '201030788564',
-  instagram: 'https://www.instagram.com/ffaarreesss___/',
-  instagramWork: 'https://www.instagram.com/fareeeeees.mp4/',
+  instagram: 'https://www.instagram.com/ffaarreesss___/', // personal
+  instagramWork: 'https://www.instagram.com/fareeeeees.mp4/', // work, and where Sebaeyat is published
   linkedin: '', // add the full profile link and the icon appears by itself
 };
 

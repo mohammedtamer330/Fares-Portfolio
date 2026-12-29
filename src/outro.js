@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { $, make, clamp, part, io, seen, state, magnet } from './util.js';
+import { $, $$, make, clamp, part, io, seen, state, magnet } from './util.js';
 import { contact, developer } from './site.js';
 import { icon } from './icons.js';
 
@@ -9,21 +9,45 @@ export function createOutro({ lenis }) {
   const box = $('#contact'), world = $('#outroWorld'), canvas = $('#iris'), x = canvas.getContext('2d'), links = $('#links');
   const eye = make('img', { className: 'eye', src: '/media/fares.webp', width: 864, height: 1152, alt: '', loading: 'lazy' });
   world.append(eye);
-  const social = (name, text, href) => {
-    const a = make('a', { href, className: 'social', innerHTML: icon(name) });
+  const social = (name, text, href, kind = '', what = '') => {
+    const a = make('a', { href, className: `social ${kind}`, innerHTML: icon(name) });
     if (/^https/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.append(make('span', { textContent: text })); magnet(a.firstElementChild, 0.3);
+    a.append(make('span', {}, text, ...(what ? [make('small', { innerHTML: what })] : []))); magnet(a.firstElementChild, 0.3);
     return a;
   };
   links.append(...[
     ['whatsapp', 'WhatsApp', `https://wa.me/${contact.whatsapp}`], ['phone', 'Call', `tel:${contact.phone}`], ['mail', 'Email', `mailto:${contact.email}`],
-    ['instagram', '@fareeeeees.mp4', contact.instagramWork], ['instagram', '@ffaarreesss___', contact.instagram], contact.linkedin && ['linkedin', 'LinkedIn', contact.linkedin],
+    
+    // two accounts, two jobs: the work and the show on one, his own life on the other
+    ['instagram', '@fareeeeees.mp4', contact.instagramWork, 'pro', 'Work and <span lang="ar">سباعيات</span>'], ['instagram', '@ffaarreesss___', contact.instagram, 'own', 'Personal'], contact.linkedin && ['linkedin', 'LinkedIn', contact.linkedin],
   ].filter(Boolean).map((l) => make('li', {}, social(...l))));
 
   // the credit stands apart from him, after the film is over
-  $('#by').append(make('p', { textContent: `Built by ${developer.name}` }), ...[
-    ['gmail', 'Gmail', `mailto:${developer.email}`], ['phone', 'Phone', `tel:${developer.phone}`], ['instagram', 'Instagram', developer.instagram],
-  ].map(([n, t, h]) => { const a = make('a', { href: h, title: t, ariaLabel: `${developer.name}, ${t}`, innerHTML: icon(n) }); if (/^https/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; } return a; }));
+  // the credit is one line of type until it is pressed: the name ripples and the three ways to reach him are dealt out from behind it
+  const words = `Built by ${developer.name}`, name = make('button', { type: 'button', className: 'maker', ariaLabel: words }, ...words.split(' ').map((w) => make('span', { ariaHidden: 'true' }, ...[...w].map((c) => make('i', { textContent: c })))));
+  const cards = [['gmail', 'Gmail', `mailto:${developer.email}`], ['phone', 'Phone', `tel:${developer.phone}`], ['instagram', 'Instagram', developer.instagram]]
+    .map(([n, t, h]) => { const a = make('a', { href: h, ariaLabel: `${developer.name}, ${t}`, innerHTML: `${icon(n)}<span>${t}</span>` }); if (/^https/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; } return a; });
+  const deck = make('div', { className: 'deck', id: 'deck', hidden: true }, make('div', {}, ...cards)); name.setAttribute('aria-expanded', 'false'); name.setAttribute('aria-controls', 'deck');
+  $('#by').append(name, deck);
+  let shown = false;
+  const deal = (show) => {
+    if (show === shown) return; shown = show;
+    name.setAttribute('aria-expanded', show); name.classList.toggle('open', show);
+    const side = matchMedia('(max-width: 820px)').matches ? 'height' : 'width', stay = () => { if (side === 'height' && shown) { lenis.resize(); lenis.scrollTo(document.documentElement.scrollHeight - innerHeight, { immediate: true, force: true }); } };
+    gsap.killTweensOf([deck, ...cards]); deck.hidden = false; deck.style.width = ''; deck.style.height = '';
+    if (!state.motion) { deck.hidden = !show; gsap.set(cards, { clearProps: 'all' }); return stay(); }
+    if (show) {
+      gsap.fromTo($$('i', name), { yPercent: 0 }, { yPercent: -45, duration: 0.18, ease: 'power2.out', stagger: 0.014, yoyo: true, repeat: 1, clearProps: 'transform' });
+      gsap.fromTo(deck, { [side]: 0 }, { [side]: 'auto', duration: 0.55, ease: 'expo.out', onUpdate: stay, onComplete: () => { deck.style[side] = ''; } });
+      gsap.fromTo(cards, { x: (i) => -70 - i * 60, rotation: (i) => -50 + i * 12, scale: 0.4, opacity: 0 }, { x: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'back.out(1.7)', stagger: 0.09, delay: 0.1, clearProps: 'transform,opacity' });
+    } else {
+      gsap.to([...cards].reverse(), { x: -60, rotation: -30, scale: 0.4, opacity: 0, duration: 0.24, ease: 'power2.in', stagger: 0.05 });
+      gsap.to(deck, { [side]: 0, duration: 0.4, delay: 0.16, ease: 'power3.inOut', onComplete: () => { deck.hidden = true; } });
+    }
+  };
+  name.onclick = () => deal(!shown);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) { deal(false); name.focus(); } });
+  document.addEventListener('pointerdown', (e) => { if (shown && !e.target.closest('#by')) deal(false); });
 
   /* the headline leans towards the pointer */
   const lines = [...document.querySelectorAll('#contact-h .l')].map((l) => { const t = l.textContent; l.textContent = ''; return [...t].map((c) => l.appendChild(make('span', { textContent: c === ' ' ? '\u00a0' : c }))); });

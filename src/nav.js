@@ -45,7 +45,9 @@ export function createNav({ lenis }) {
   }
   btn.onclick = () => (btn.getAttribute('aria-expanded') === 'true' ? closeMenu() : openMenu());
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-  matchMedia('(min-width: 901px)').addEventListener('change', closeMenu);
+  // on a small screen the motion switch lives in the menu, so the header has only a name and a way in
+  const wide = matchMedia('(min-width: 901px)'), motion = $('#motion'), seat = () => (wide.matches ? btn.before(motion) : menu.lastElementChild.before(motion));
+  seat(); wide.addEventListener('change', () => { closeMenu(); seat(); });
 
   /* ---------- the focus scale: a lens barrel at the bottom edge that turns as you scroll ---------- */
   const scale = $('#scale'), ticks = $('#ticks'), links = $$('.top nav a, .menu nav a');

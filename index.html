@@ -60,18 +60,17 @@
   </section>
 
   <section class="line" id="line" aria-label="About Fares">
-    <div class="about-top">
+    <div class="about-top" id="ropeBox">
       <p class="big" id="bigline">I started by trying things: events, reels, other people's pages. Then the camera turned round.</p>
-      <img class="reclined" id="reclined" src="/media/me/reclined.webp" width="1000" height="1033" alt="" loading="lazy">
+      <div class="rope" id="rope" aria-hidden="true"><svg><path id="ropeLine"/></svg></div>
+      <img class="reclined" id="reclined" src="/media/me/reclined.webp" width="1000" height="1033" alt="Fares asleep on a red rope, arms folded and legs crossed" draggable="false">
     </div>
     <div class="about">
-      <figure class="shot tall" data-drift="-0.09"><img src="/media/me/sea.webp" width="1000" height="934" alt="Fares looking down over the coast, the sea behind him" loading="lazy"></figure>
-      <div class="facts">
-        <p>I'm 23, from Suez. I shoot and edit for brands, and I direct the people in front of me. Then I hand someone else the camera and host my own street comedy show.</p>
-        <p>I came to it with a <b>B.A. in Business Administration from El Shorouk Academy, class of 2025</b>. It taught me budgets, reports and how to run a team, which is the half of a shoot nobody films.</p>
-        <p>Next: bigger programs, bigger campaigns, and a studio with its own name on the door.</p>
-      </div>
-      <figure class="shot wide" data-drift="0.07"><img src="/media/me/desert.webp" width="1000" height="1067" alt="Fares with a backpack, turning to the camera under a carved stone roof" loading="lazy"></figure>
+      <figure class="shot sea" data-drift="-0.05"><img src="/media/me/sea.webp" width="1000" height="934" alt="Fares looking down over the coast, the sea behind him" loading="lazy"></figure>
+      <p class="say one"><strong>I'm 23, <br>from&nbsp;Suez.</strong> <span>I shoot and edit for brands, and I direct the people in front of me. Then I hand someone else the camera and host my own street comedy show.</span></p>
+      <p class="say two"><span>I came to it with a</span> <strong><mark>B.A. in Business Administration</mark><br><mark>from El&nbsp;Shorouk Academy, class of&nbsp;2025.</mark></strong> <span>It taught me budgets, reports and how to run a team, which is the half of a shoot nobody films.</span></p>
+      <figure class="shot desert" data-drift="0.05"><img src="/media/me/desert.webp" width="1000" height="1067" alt="Fares with a backpack, turning to the camera under a carved stone roof" loading="lazy"></figure>
+      <p class="next" id="next"><span class="l"><i>Next:</i> <b class="grow">bigger</b> programs,</span> <span class="l"><b class="grow">bigger</b> campaigns,</span> <span class="l">and a studio with its</span> <span class="l door">own name on the door.</span></p>
     </div>
   </section>
 
@@ -149,7 +148,7 @@
   </section>
 
   <section class="skills" id="skills" aria-label="What I do">
-    <ul id="skillList"></ul>
+    <div class="skill-stage"><ul id="skillList"></ul><div class="proofs" id="proofs"></div></div>
   </section>
 
   <section class="path" id="path" aria-labelledby="path-h">

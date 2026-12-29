@@ -20,6 +20,7 @@ import { createShow } from './show.js';
 import { createScenes } from './scenes.js';
 import { createSkills } from './skills.js';
 import { createOutro } from './outro.js';
+import { createRope } from './rope.js';
 import { createNav } from './nav.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
@@ -52,8 +53,9 @@ const rushes = createRushes({ lenis, player }), wall = createWall({ player });
 const pick = () => { const f = all.filter((v) => v.featured); return (f.length >= 3 ? f : all).slice(0, 6); };
 createTurn({ player, rear: () => pick()[0]?.loop });
 const show = createShow({ lenis, player }), film = createScenes({ lenis, player });
-const skillsPart = createSkills({ player, group: (d) => (d === 'work' ? all : film.group().length ? film.group() : bts) });
+const skillsPart = createSkills({ lenis, player, group: (d) => (d === 'work' ? all : film.group().length ? film.group() : bts) });
 createOutro({ lenis });
+createRope({ lenis });
 function wake() { rushes.wake(); skillsPart.wake(); }
 
 /* ---------- the opening and the lens ---------- */
@@ -137,10 +139,12 @@ if (state.motion) {
     const words = split(h);
     gsap.fromTo(words, { opacity: 0, filter: 'blur(22px)', scale: 1.12 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 1, stagger: 0.12, ease: 'power3.out', clearProps: 'filter,transform', scrollTrigger: { trigger: h, start: 'top 86%' } });
   }
-  gsap.utils.toArray('.facts p, .head p, .show-intro > div > *, .cv-text > p, .cv-text .row').forEach((n) => gsap.from(n, { y: 34, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 90%' } }));
-  // he slides in along the line and stops where the bench would end
-  gsap.fromTo('.about-top', { '--bench': 0 }, { '--bench': 1, duration: 1.1, ease: 'expo.inOut', scrollTrigger: { trigger: '#reclined', start: 'top 80%' } });
-  gsap.fromTo('#reclined', { xPercent: 45, opacity: 0, rotation: 9 }, { xPercent: 0, opacity: 1, rotation: 0, duration: 1.2, delay: 0.25, ease: 'back.out(1.2)', scrollTrigger: { trigger: '#reclined', start: 'top 80%' } });
+  gsap.utils.toArray('.say > span, .head p, .show-intro > div > *, .cv-text > p, .cv-text .row').forEach((n) => gsap.from(n, { y: 34, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 90%' } }));
+  // the type does what it says: the degree is marked, "bigger" gets bigger, and the last line opens like a door
+  gsap.fromTo('.say.one strong', { yPercent: 60, opacity: 0, fontStretch: '62%' }, { yPercent: 0, opacity: 1, fontStretch: '108%', duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.say.one', start: 'top 82%' } });
+  $$('.say mark').forEach((m, k) => gsap.fromTo(m, { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%', duration: 0.8, delay: k * 0.45, ease: 'power3.inOut', scrollTrigger: { trigger: '.say.two', start: 'top 72%' } }));
+  $$('.next .grow').forEach((g) => gsap.fromTo(g, { fontStretch: '62%', fontWeight: 500 }, { fontStretch: '125%', fontWeight: 900, ease: 'none', scrollTrigger: { trigger: g, start: 'top 88%', end: 'top 42%', scrub: 0.3 } }));
+  gsap.fromTo('.next .door', { rotationY: 82, opacity: 0.2, transformPerspective: 1600, transformOrigin: '0% 50%' }, { rotationY: 0, opacity: 1, ease: 'back.out(1.6)', duration: 1.2, scrollTrigger: { trigger: '.next .door', start: 'top 80%' } });
   for (const f of $$('.shot')) {
     gsap.fromTo(f, { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: { trigger: f, start: 'top 84%' } });
     gsap.fromTo(f, { y: () => innerHeight * f.dataset.drift }, { y: () => -innerHeight * f.dataset.drift, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
